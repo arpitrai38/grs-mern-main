@@ -1541,6 +1541,17 @@ table tbody tr:hover {
   height: 100vh;
   z-index: 1040;
   box-shadow: 4px 0 24px rgba(15, 23, 42, 0.03);
+  transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+@media (min-width: 993px) {
+  .workspace-sidebar.collapsed {
+    width: 0;
+    border-right: none;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .sidebar-brand-row {
@@ -1552,7 +1563,7 @@ table tbody tr:hover {
 }
 
 .sidebar-close-btn {
-  display: none;
+  display: grid;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   width: 32px;
@@ -1561,6 +1572,12 @@ table tbody tr:hover {
   place-items: center;
   cursor: pointer;
   color: var(--text-heading);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-close-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
 }
 
 .sidebar-user-box {
@@ -1676,7 +1693,7 @@ table tbody tr:hover {
 }
 
 .workspace-menu-btn {
-  display: none;
+  display: grid;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   width: 38px;
@@ -1685,6 +1702,16 @@ table tbody tr:hover {
   place-items: center;
   cursor: pointer;
   color: var(--text-heading);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.workspace-menu-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.mobile-only-icon {
+  display: none;
 }
 
 .workspace-content {
@@ -1716,6 +1743,9 @@ table tbody tr:hover {
   }
   .workspace-menu-btn {
     display: grid;
+  }
+  .mobile-only-icon {
+    display: block;
   }
   .workspace-topbar {
     padding: 0.75rem 1rem;

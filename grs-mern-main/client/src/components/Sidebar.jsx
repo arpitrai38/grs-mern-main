@@ -16,7 +16,8 @@ import {
   FaSlidersH,
   FaSignOutAlt,
   FaBars,
-  FaTimes
+  FaTimes,
+  FaChevronLeft
 } from 'react-icons/fa';
 
 const Sidebar = ({ children }) => {
@@ -24,6 +25,23 @@ const Sidebar = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+
+  const handleToggleSidebar = () => {
+    if (window.innerWidth <= 992) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setDesktopCollapsed((prev) => !prev);
+    }
+  };
+
+  const handleCloseSidebar = () => {
+    if (window.innerWidth <= 992) {
+      setMobileOpen(false);
+    } else {
+      setDesktopCollapsed(true);
+    }
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -130,7 +148,10 @@ const Sidebar = ({ children }) => {
       )}
 
       {/* Left Sidebar */}
-      <aside className={`workspace-sidebar ${mobileOpen ? 'open' : ''}`} aria-label="Workspace Sidebar">
+      <aside
+        className={`workspace-sidebar ${mobileOpen ? 'open' : ''} ${desktopCollapsed ? 'collapsed' : ''}`}
+        aria-label="Workspace Sidebar"
+      >
         {/* Top Brand Header */}
         <div className="sidebar-brand-row">
           <Link to={defaultRoute} className="brand" onClick={() => setMobileOpen(false)}>
@@ -144,10 +165,11 @@ const Sidebar = ({ children }) => {
           <button
             type="button"
             className="sidebar-close-btn"
-            onClick={() => setMobileOpen(false)}
+            onClick={handleCloseSidebar}
+            title="Close Sidebar"
             aria-label="Close sidebar"
           >
-            <FaTimes size={16} />
+            <FaTimes size={15} />
           </button>
         </div>
 
@@ -281,10 +303,12 @@ const Sidebar = ({ children }) => {
             <button
               type="button"
               className="workspace-menu-btn"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation sidebar"
+              onClick={handleToggleSidebar}
+              title={desktopCollapsed ? 'Open Sidebar' : 'Toggle Sidebar'}
+              aria-label="Toggle navigation sidebar"
             >
-              <FaBars size={18} />
+              {desktopCollapsed ? <FaBars size={17} /> : <FaChevronLeft size={15} className="desktop-only" />}
+              {!desktopCollapsed && <FaBars size={17} className="mobile-only-icon" />}
             </button>
             <div>
               <div style={{ fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--primary)' }}>
