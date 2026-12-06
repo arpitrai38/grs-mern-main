@@ -7,6 +7,39 @@ const bcrypt = require('bcrypt');
 const authMiddleware = require('../middleware/authMiddleware');
 const jwt = require('jsonwebtoken');
 
+const buildStudentAuthPayload = (student, collegeDoc) => {
+    const collegeIdStr = collegeDoc ? collegeDoc._id.toString() : '';
+    const collegeCode = collegeDoc ? collegeDoc.code : '';
+    const collegeName = collegeDoc ? collegeDoc.name : '';
+    const collegeLogo = collegeDoc ? collegeDoc.logo : '';
+
+    const token = jwt.sign(
+        {
+            id: student._id,
+            role: 'student',
+            collegeId: collegeIdStr,
+            collegeCode
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: '1d' }
+    );
+
+    return {
+        token,
+        student: {
+            id: student._id,
+            name: student.name,
+            email: student.email,
+            picture: student.picture || '',
+            role: 'student',
+            collegeId: collegeIdStr,
+            collegeCode,
+            collegeName,
+            collegeLogo
+        }
+    };
+};
+
 // Register a new student (Enforces valid College ID)
 router.post('/register', async (req, res) => {
     try {
@@ -78,7 +111,11 @@ router.post('/register', async (req, res) => {
             picture: picture || ''
         });
         await student.save();
-        res.status(201).json({ message: 'Student registered successfully' });
+        const authPayload = buildStudentAuthPayload(student, college);
+        res.status(201).json({
+            message: 'Student registered successfully',
+            ...authPayload
+        });
     } catch (error) {
         console.error('Error in student register:', error);
         if (error.name === 'ValidationError') {
@@ -114,36 +151,10 @@ router.post('/login', async (req, res) => {
             return res.status(403).json({ message: 'Your institution account is inactive. Please contact administration.' });
         }
 
-        const collegeIdStr = student.collegeId ? student.collegeId._id.toString() : '';
-        const collegeCode = student.collegeId ? student.collegeId.code : '';
-        const collegeName = student.collegeId ? student.collegeId.name : '';
-        const collegeLogo = student.collegeId ? student.collegeId.logo : '';
-
-        const token = jwt.sign(
-            { 
-                id: student._id, 
-                role: 'student', 
-                collegeId: collegeIdStr, 
-                collegeCode 
-            }, 
-            process.env.JWT_SECRET, 
-            { expiresIn: '1d' }
-        );
-
+        const authPayload = buildStudentAuthPayload(student, student.collegeId);
         res.status(200).json({
             msg: "Login successfull",
-            token,
-            student: {
-                id: student._id,
-                name: student.name,
-                email: student.email,
-                picture: student.picture,
-                role: 'student',
-                collegeId: collegeIdStr,
-                collegeCode,
-                collegeName,
-                collegeLogo
-            }
+            ...authPayload
         });
     } catch (error) {
         console.error('Error in student login:', error);

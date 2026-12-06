@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { 
   FaGraduationCap, 
@@ -26,6 +27,7 @@ const Register = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -66,9 +68,15 @@ const Register = () => {
 
     setLoading(true);
     try {
-      await api.post('/student/register', formData);
-      setSuccess('Registration successful! Redirecting to login...');
-      setTimeout(() => navigate('/login'), 1800);
+      const response = await api.post('/student/register', formData);
+      const { token, student } = response.data || {};
+      if (token && student) {
+        login(token, student, 'student');
+        navigate('/student/dashboard');
+      } else {
+        setSuccess('Registration successful! Redirecting to login...');
+        setTimeout(() => navigate('/student/login'), 1500);
+      }
     } catch (err) {
       if (err.response?.data?.message) {
         setError(err.response.data.message);
