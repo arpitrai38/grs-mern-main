@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import ComplaintCharts from '../../components/ComplaintCharts';
@@ -19,6 +19,8 @@ import {
 
 const Dashboard = () => {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || '';
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({ total: 0, pending: 0, closed: 0, notProcessed: 0 });
@@ -319,14 +321,16 @@ const Dashboard = () => {
       </div>
 
       {/* Interactive Bar and Pie Analytics Charts */}
-      {complaints.length > 0 && (
+      {(activeTab === '' || activeTab === 'analytics') && (
         <ComplaintCharts 
           complaints={complaints} 
           title="Personal Grievance Analytics" 
         />
       )}
 
-      {/* Search & Filter Bar */}
+      {/* Search & Filter Bar + Complaints Table */}
+      {(activeTab === '' || activeTab === 'grievances') && (
+      <>
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
@@ -515,6 +519,8 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+      </>
+      )}
 
       {/* Lightbox Evidence Photo Modal */}
       {selectedEvidence && (

@@ -69,7 +69,7 @@ const Home = () => {
                 <Link to="/admin/login" className="btn btn-dark" style={{ padding: '0.9rem 1.6rem', fontSize: '1.02rem' }}>
                   <FaUserShield size={15} /> College Login
                 </Link>
-                <Link to="/login" className="btn btn-outline" style={{ padding: '0.9rem 1.6rem', fontSize: '1.02rem' }}>
+                <Link to="/student/login" className="btn btn-outline" style={{ padding: '0.9rem 1.6rem', fontSize: '1.02rem' }}>
                   <FaGraduationCap size={15} /> Student Login
                 </Link>
               </div>
@@ -355,7 +355,7 @@ const Home = () => {
                 Submit issues, upload photographic evidence, track grievance lifecycles, and communicate with your institution's ombudsman.
               </p>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <Link to="/login" className="btn btn-outline" style={{ flex: 1, padding: '0.75rem 0.5rem', textAlign: 'center' }}>
+                <Link to="/student/login" className="btn btn-outline" style={{ flex: 1, padding: '0.75rem 0.5rem', textAlign: 'center' }}>
                   Sign In
                 </Link>
                 <Link to="/register" className="btn btn-primary" style={{ flex: 1, padding: '0.75rem 0.5rem', textAlign: 'center' }}>
@@ -708,7 +708,7 @@ const Home = () => {
             <div className="footer-col">
               <h4>Portals</h4>
               <ul className="footer-links">
-                <li><Link to="/login" className="footer-link">Student Login</Link></li>
+                <li><Link to="/student/login" className="footer-link">Student Login</Link></li>
                 <li><Link to="/register" className="footer-link">New Student Sign Up</Link></li>
                 <li><Link to="/admin/login" className="footer-link">Administration Console</Link></li>
                 <li><Link to="/student/dashboard" className="footer-link">Grievance Status</Link></li>

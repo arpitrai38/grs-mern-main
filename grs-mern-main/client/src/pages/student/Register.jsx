@@ -432,7 +432,7 @@ const Register = () => {
             </button>
             <div style={{ textAlign: 'center', fontSize: '0.92rem', color: 'var(--text-body)' }}>
               Already registered with an institution?{' '}
-              <Link to="/login" style={{ color: 'var(--primary)', fontWeight: '700' }}>
+              <Link to="/student/login" style={{ color: 'var(--primary)', fontWeight: '700' }}>
                 Sign In here
               </Link>
             </div>

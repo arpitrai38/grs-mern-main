@@ -471,7 +471,7 @@ const Navbar = () => {
             {!user ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
                 <Link 
-                  to="/login" 
+                  to="/student/login" 
                   className="btn btn-primary" 
                   onClick={closeMenu}
                   style={{ width: '100%', justifyContent: 'center', padding: '0.8rem', fontSize: '0.95rem' }}

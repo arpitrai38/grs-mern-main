@@ -1,14 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
 import { FaBuilding, FaCalendarAlt, FaTags, FaPlus, FaTrash, FaArrowLeft } from 'react-icons/fa';
 
 const ManageEntities = () => {
-  const [activeTab, setActiveTab] = useState('colleges');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = searchParams.get('tab');
+  const validTabs = ['colleges', 'sessions', 'types'];
+  const [activeTab, setActiveTab] = useState(validTabs.includes(urlTab) ? urlTab : 'colleges');
   const [entities, setEntities] = useState([]);
   const [newItem, setNewItem] = useState({ name: '', description: '' });
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (validTabs.includes(urlTab) && urlTab !== activeTab) {
+      setActiveTab(urlTab);
+    }
+  }, [urlTab]);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSearchParams({ tab });
+  };
 
   const endpoints = {
     colleges: { fetch: '/college/get-all', create: '/college/create', delete: '/college/delete', label: 'College' },
@@ -94,21 +108,21 @@ const ManageEntities = () => {
       }}>
         <button 
           className={`btn ${activeTab === 'colleges' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setActiveTab('colleges')}
+          onClick={() => handleTabChange('colleges')}
           style={{ padding: '0.65rem 1.4rem' }}
         >
           <FaBuilding size={14} /> Affiliated Colleges
         </button>
         <button 
           className={`btn ${activeTab === 'sessions' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setActiveTab('sessions')}
+          onClick={() => handleTabChange('sessions')}
           style={{ padding: '0.65rem 1.4rem' }}
         >
           <FaCalendarAlt size={14} /> Academic Sessions
         </button>
         <button 
           className={`btn ${activeTab === 'types' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setActiveTab('types')}
+          onClick={() => handleTabChange('types')}
           style={{ padding: '0.65rem 1.4rem' }}
         >
           <FaTags size={14} /> Complaint Categories

@@ -1,10 +1,12 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
 
 // Lazy load pages for better performance
 const Home = lazy(() => import('./pages/Home'));
+const LoginPortal = lazy(() => import('./pages/LoginPortal'));
 
 // Student Pages
 const StudentLogin = lazy(() => import('./pages/student/Login'));
@@ -24,12 +26,19 @@ const Profile = lazy(() => import('./pages/Profile'));
 // Protected Route Component
 const ProtectedRoute = ({ children, allowedRole }) => {
     const { user, role, loading } = useAuth();
+    const location = useLocation();
     
     if (loading) {
         return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--primary)' }}>Loading System...</div>;
     }
     
     if (!user) {
+        if (location.pathname.startsWith('/admin')) {
+            return <Navigate to="/admin/login" replace />;
+        }
+        if (location.pathname.startsWith('/student')) {
+            return <Navigate to="/student/login" replace />;
+        }
         return <Navigate to="/login" replace />;
     }
     
@@ -46,12 +55,17 @@ const ProtectedRoute = ({ children, allowedRole }) => {
     return children;
 };
 
-// Global Layout to include Navbar
+// Public Layout with top Navbar
 const MainLayout = ({ children }) => (
     <>
         <Navbar />
         {children}
     </>
+);
+
+// Authenticated Workspace Layout with Left Sidebar
+const WorkspaceLayout = ({ children }) => (
+    <Sidebar>{children}</Sidebar>
 );
 
 const AppRoutes = () => {
@@ -62,7 +76,8 @@ const AppRoutes = () => {
                     <Route path="/" element={<MainLayout><Home /></MainLayout>} />
                     
                     {/* Auth Routes */}
-                    <Route path="/login" element={<MainLayout><StudentLogin /></MainLayout>} />
+                    <Route path="/login" element={<MainLayout><LoginPortal /></MainLayout>} />
+                    <Route path="/student/login" element={<MainLayout><StudentLogin /></MainLayout>} />
                     <Route path="/register" element={<MainLayout><StudentRegister /></MainLayout>} />
                     <Route path="/admin/login" element={<MainLayout><AdminLogin /></MainLayout>} />
                     <Route path="/register-college" element={<MainLayout><CollegeRegister /></MainLayout>} />
@@ -71,31 +86,31 @@ const AppRoutes = () => {
                     {/* Student Protected Routes */}
                     <Route path="/student/dashboard" element={
                         <ProtectedRoute allowedRole="student">
-                            <MainLayout><StudentDashboard /></MainLayout>
+                            <WorkspaceLayout><StudentDashboard /></WorkspaceLayout>
                         </ProtectedRoute>
                     } />
                     <Route path="/student/raise-complaint" element={
                         <ProtectedRoute allowedRole="student">
-                            <MainLayout><RaiseComplaint /></MainLayout>
+                            <WorkspaceLayout><RaiseComplaint /></WorkspaceLayout>
                         </ProtectedRoute>
                     } />
 
                     {/* Admin Protected Routes */}
                     <Route path="/admin/dashboard" element={
                         <ProtectedRoute allowedRole="admin">
-                            <MainLayout><AdminDashboard /></MainLayout>
+                            <WorkspaceLayout><AdminDashboard /></WorkspaceLayout>
                         </ProtectedRoute>
                     } />
                     <Route path="/admin/manage-entities" element={
                         <ProtectedRoute allowedRole="superadmin">
-                            <MainLayout><ManageEntities /></MainLayout>
+                            <WorkspaceLayout><ManageEntities /></WorkspaceLayout>
                         </ProtectedRoute>
                     } />
                     
                     {/* Shared Protected Profile Route */}
                     <Route path="/profile" element={
                         <ProtectedRoute>
-                            <MainLayout><Profile /></MainLayout>
+                            <WorkspaceLayout><Profile /></WorkspaceLayout>
                         </ProtectedRoute>
                     } />
                     

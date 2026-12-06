@@ -20,16 +20,19 @@ import {
   FaPlus,
   FaCheck
 } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 const AdminDashboard = () => {
   const { user, updateUser } = useAuth();
+  const [searchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || '';
   const [complaints, setComplaints] = useState([]);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [collegeData, setCollegeData] = useState(null);
   const [stats, setStats] = useState({ totalCom: 0, pending: 0, closed: 0, notProcessed: 0, totalStu: 0 });
   const [searchTerm, setSearchTerm] = useState('');
+  const [studentSearch, setStudentSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedEvidence, setSelectedEvidence] = useState(null);
 
@@ -198,6 +201,20 @@ const AdminDashboard = () => {
       return matchesStatus && matchesSearch;
     });
   }, [complaints, searchTerm, statusFilter]);
+
+  // Filtered students for Enrolled Students module
+  const filteredStudents = useMemo(() => {
+    const term = studentSearch.toLowerCase();
+    return students.filter((stu) => {
+      if (!term) return true;
+      return (
+        (stu.name && stu.name.toLowerCase().includes(term)) ||
+        (stu.email && stu.email.toLowerCase().includes(term)) ||
+        (stu.course && stu.course.toLowerCase().includes(term)) ||
+        (stu.mobile && stu.mobile.toLowerCase().includes(term))
+      );
+    });
+  }, [students, studentSearch]);
 
   // CSV Export utility for administrators
   const exportToCSV = () => {
@@ -521,14 +538,144 @@ const AdminDashboard = () => {
       </div>
 
       {/* Interactive Bar & Pie Charts */}
-      {complaints.length > 0 && (
+      {(activeTab === '' || activeTab === 'analytics') && (
         <ComplaintCharts 
           complaints={complaints} 
           title="Institutional Grievance Analytics" 
         />
       )}
 
-      {/* Search & Filter Bar */}
+      {/* College Branding Module */}
+      {activeTab === 'branding' && (
+        <div className="card" style={{ marginBottom: '2.25rem', padding: '2rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+              {(collegeData?.logo || user?.collegeLogo) ? (
+                <img
+                  src={collegeData?.logo || user?.collegeLogo}
+                  alt="Institution Logo"
+                  style={{ width: '84px', height: '84px', borderRadius: '18px', objectFit: 'contain', backgroundColor: '#FFFFFF', border: '1px solid var(--border)', padding: '6px' }}
+                />
+              ) : (
+                <div style={{ width: '84px', height: '84px', borderRadius: '18px', background: 'var(--primary-light)', color: 'var(--primary)', display: 'grid', placeItems: 'center' }}>
+                  <FaUserShield size={32} />
+                </div>
+              )}
+              <div>
+                <h3 style={{ fontSize: '1.4rem', marginBottom: '0.25rem' }}>{collegeData?.name || user?.collegeName || 'Institution'}</h3>
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  Tenant Code: <strong style={{ color: 'var(--primary)' }}>{collegeData?.code || user?.collegeCode || 'N/A'}</strong>
+                  {collegeData?.email ? ` • ${collegeData.email}` : ''}
+                </div>
+              </div>
+            </div>
+            <button onClick={openLogoModal} className="btn btn-primary">
+              <FaCamera size={14} /> Update Institution Logo
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Enrolled Students Module */}
+      {activeTab === 'students' && (
+        <div className="table-container" style={{ marginBottom: '2.25rem' }}>
+          <div style={{
+            padding: '1.5rem 2rem',
+            borderBottom: '1px solid var(--border)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '1rem'
+          }}>
+            <div>
+              <h3 style={{ fontSize: '1.35rem' }}>Enrolled Students Directory</h3>
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Students registered under your institution</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+              <div style={{ position: 'relative', width: 'min(280px, 100%)' }}>
+                <FaSearch style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                <input
+                  type="text"
+                  placeholder="Search students..."
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  className="form-control"
+                  style={{ paddingLeft: '2.75rem', height: '40px', borderRadius: 'var(--radius-pill)', fontSize: '0.88rem' }}
+                />
+              </div>
+              <span style={{
+                fontSize: '0.85rem',
+                fontWeight: '700',
+                background: 'var(--primary-light)',
+                color: 'var(--primary)',
+                padding: '4px 12px',
+                borderRadius: '9999px'
+              }}>
+                {filteredStudents.length} Students
+              </span>
+            </div>
+          </div>
+
+          <div style={{ overflowX: 'auto' }}>
+            {loading ? (
+              <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                Loading enrolled students...
+              </div>
+            ) : filteredStudents.length === 0 ? (
+              <div style={{ padding: '3.5rem 2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                No enrolled students found for your institution.
+              </div>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Course & Session</th>
+                    <th>Mobile</th>
+                    <th>City</th>
+                    <th>Account Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.map((stu) => (
+                    <tr key={stu._id}>
+                      <td>
+                        <div style={{ fontWeight: '700', color: 'var(--text-heading)' }}>{stu.name}</div>
+                        {stu.fatherName && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>S/o {stu.fatherName}</div>}
+                      </td>
+                      <td>{stu.email}</td>
+                      <td>
+                        <div style={{ fontWeight: '600' }}>{stu.course || '—'}</div>
+                        {stu.sessionId?.name && <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{stu.sessionId.name}</div>}
+                      </td>
+                      <td>{stu.mobile || '—'}</td>
+                      <td>{stu.city || '—'}</td>
+                      <td>
+                        <span style={{
+                          padding: '3px 10px',
+                          borderRadius: '9999px',
+                          fontSize: '0.76rem',
+                          fontWeight: '700',
+                          background: stu.status === 'inactive' ? 'var(--danger-bg)' : 'var(--success-bg)',
+                          color: stu.status === 'inactive' ? 'var(--danger)' : '#065F46'
+                        }}>
+                          {stu.status || 'active'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Search & Filter Bar + Master Grievances Table */}
+      {(activeTab === '' || activeTab === 'complaints') && (
+      <>
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
@@ -745,6 +892,8 @@ const AdminDashboard = () => {
           )}
         </div>
       </div>
+      </>
+      )}
 
       {/* Lightbox Evidence Photo Modal */}
       {selectedEvidence && (

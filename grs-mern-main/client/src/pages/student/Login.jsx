@@ -139,12 +139,23 @@ const Login = () => {
             fontSize: '0.92rem', 
             color: 'var(--text-body)',
             paddingTop: '1.25rem',
-            borderTop: '1px solid var(--border)'
+            borderTop: '1px solid var(--border)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.6rem'
           }}>
-            Don't have an account?{' '}
-            <Link to="/register" style={{ color: 'var(--primary)', fontWeight: '700' }}>
-              Create Account
-            </Link>
+            <div>
+              Don't have an account?{' '}
+              <Link to="/register" style={{ color: 'var(--primary)', fontWeight: '700' }}>
+                Create Account
+              </Link>
+            </div>
+            <div>
+              College Administrator?{' '}
+              <Link to="/admin/login" style={{ color: 'var(--text-heading)', fontWeight: '600' }}>
+                Switch to Admin Login
+              </Link>
+            </div>
           </div>
         </form>
       </div>
