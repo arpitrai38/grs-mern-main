@@ -14,7 +14,6 @@ import {
   FaCalendarAlt,
   FaTags,
   FaSlidersH,
-  FaHome,
   FaSignOutAlt,
   FaBars,
   FaTimes
@@ -40,6 +39,11 @@ const Sidebar = ({ children }) => {
   const currentTab = searchParams.get('tab') || '';
 
   const isAdminRole = role === 'admin' || role === 'superadmin';
+  const defaultRoute = role === 'superadmin'
+    ? '/admin/manage-entities'
+    : role === 'admin'
+      ? '/admin/dashboard'
+      : '/student/dashboard';
 
   // Role-scoped modules list
   const getMenuGroups = () => {
@@ -129,7 +133,7 @@ const Sidebar = ({ children }) => {
       <aside className={`workspace-sidebar ${mobileOpen ? 'open' : ''}`} aria-label="Workspace Sidebar">
         {/* Top Brand Header */}
         <div className="sidebar-brand-row">
-          <Link to="/" className="brand" onClick={() => setMobileOpen(false)}>
+          <Link to={defaultRoute} className="brand" onClick={() => setMobileOpen(false)}>
             <div className="brand-badge" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
               <FaShieldAlt size={18} />
             </div>
@@ -262,10 +266,6 @@ const Sidebar = ({ children }) => {
 
         {/* Bottom Actions */}
         <div className="sidebar-footer">
-          <Link to="/" className="sidebar-item">
-            <span className="sidebar-item-icon"><FaHome size={15} /></span>
-            <span>Landing Home</span>
-          </Link>
           <button type="button" onClick={handleLogout} className="sidebar-logout-btn">
             <FaSignOutAlt size={15} />
             <span>Sign Out</span>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
-import { FaBuilding, FaCalendarAlt, FaTags, FaPlus, FaTrash, FaArrowLeft } from 'react-icons/fa';
+import { FaBuilding, FaCalendarAlt, FaTags, FaPlus, FaTrash } from 'react-icons/fa';
 
 const ManageEntities = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -11,7 +11,6 @@ const ManageEntities = () => {
   const [entities, setEntities] = useState([]);
   const [newItem, setNewItem] = useState({ name: '', description: '' });
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (validTabs.includes(urlTab) && urlTab !== activeTab) {
@@ -70,14 +69,6 @@ const ManageEntities = () => {
 
   return (
     <div className="container animate-fade" style={{ paddingTop: '2.5rem', paddingBottom: '4.5rem' }}>
-      <button 
-        onClick={() => navigate('/')}
-        className="btn btn-outline"
-        style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', marginBottom: '1.5rem' }}
-      >
-        <FaArrowLeft size={12} /> Back to Home
-      </button>
-
       <div style={{ marginBottom: '2.5rem' }}>
         <span style={{ 
           fontFamily: 'var(--font-heading)', 

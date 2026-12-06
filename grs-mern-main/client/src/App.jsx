@@ -55,6 +55,26 @@ const ProtectedRoute = ({ children, allowedRole }) => {
     return children;
 };
 
+// Public-only Route (redirects authenticated users back to their workspace until logout)
+const PublicOnlyRoute = ({ children }) => {
+    const { user, role, loading } = useAuth();
+
+    if (loading) {
+        return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--primary)' }}>Loading System...</div>;
+    }
+
+    if (user) {
+        const dashboardPath = role === 'superadmin'
+            ? '/admin/manage-entities'
+            : role === 'admin'
+                ? '/admin/dashboard'
+                : '/student/dashboard';
+        return <Navigate to={dashboardPath} replace />;
+    }
+
+    return children;
+};
+
 // Public Layout with top Navbar
 const MainLayout = ({ children }) => (
     <>
@@ -73,15 +93,15 @@ const AppRoutes = () => {
         <Router>
             <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--primary)' }}>Loading Interface...</div>}>
                 <Routes>
-                    <Route path="/" element={<MainLayout><Home /></MainLayout>} />
+                    <Route path="/" element={<PublicOnlyRoute><MainLayout><Home /></MainLayout></PublicOnlyRoute>} />
                     
                     {/* Auth Routes */}
-                    <Route path="/login" element={<MainLayout><LoginPortal /></MainLayout>} />
-                    <Route path="/student/login" element={<MainLayout><StudentLogin /></MainLayout>} />
-                    <Route path="/register" element={<MainLayout><StudentRegister /></MainLayout>} />
-                    <Route path="/admin/login" element={<MainLayout><AdminLogin /></MainLayout>} />
-                    <Route path="/register-college" element={<MainLayout><CollegeRegister /></MainLayout>} />
-                    <Route path="/college/register" element={<MainLayout><CollegeRegister /></MainLayout>} />
+                    <Route path="/login" element={<PublicOnlyRoute><MainLayout><LoginPortal /></MainLayout></PublicOnlyRoute>} />
+                    <Route path="/student/login" element={<PublicOnlyRoute><MainLayout><StudentLogin /></MainLayout></PublicOnlyRoute>} />
+                    <Route path="/register" element={<PublicOnlyRoute><MainLayout><StudentRegister /></MainLayout></PublicOnlyRoute>} />
+                    <Route path="/admin/login" element={<PublicOnlyRoute><MainLayout><AdminLogin /></MainLayout></PublicOnlyRoute>} />
+                    <Route path="/register-college" element={<PublicOnlyRoute><MainLayout><CollegeRegister /></MainLayout></PublicOnlyRoute>} />
+                    <Route path="/college/register" element={<PublicOnlyRoute><MainLayout><CollegeRegister /></MainLayout></PublicOnlyRoute>} />
 
                     {/* Student Protected Routes */}
                     <Route path="/student/dashboard" element={
