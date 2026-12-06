@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FaGraduationCap, FaUserShield, FaArrowRight, FaShieldAlt, FaUniversity } from 'react-icons/fa';
+import { FaGraduationCap, FaUserShield, FaArrowRight, FaShieldAlt, FaUniversity, FaUserPlus } from 'react-icons/fa';
 
 const LoginPortal = () => {
   const { user, role } = useAuth();
@@ -17,7 +17,7 @@ const LoginPortal = () => {
 
   return (
     <div className="auth-wrapper animate-fade">
-      <div className="auth-card auth-card-wide" style={{ maxWidth: '760px' }}>
+      <div className="auth-card auth-card-wide" style={{ maxWidth: '960px' }}>
         <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
           <div style={{
             background: 'var(--primary-light)',
@@ -50,7 +50,7 @@ const LoginPortal = () => {
           </p>
         </div>
 
-        <div className="grid grid-2" style={{ gap: '1.5rem' }}>
+        <div className="grid grid-3" style={{ gap: '1.35rem' }}>
           {/* Student Login Option */}
           <div
             onClick={() => navigate('/student/login')}
@@ -172,6 +172,68 @@ const LoginPortal = () => {
               <Link to="/register-college" onClick={(e) => e.stopPropagation()} style={{ color: 'var(--primary)', fontWeight: '700' }}>
                 <FaUniversity size={11} style={{ marginRight: '3px', verticalAlign: 'middle' }} />
                 Onboard Institution
+              </Link>
+            </div>
+          </div>
+
+          {/* Student Register Option Box */}
+          <div
+            onClick={() => navigate('/register')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/register'); }}
+            style={{
+              background: '#FFFFFF',
+              border: '2px solid var(--border)',
+              borderTop: '4px solid #10B981',
+              borderRadius: 'var(--radius-lg)',
+              padding: '1.85rem',
+              cursor: 'pointer',
+              display: 'flex',
+              flexDirection: 'column',
+              transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
+              boxShadow: 'var(--shadow-sm)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-4px)';
+              e.currentTarget.style.boxShadow = 'var(--shadow-hover)';
+              e.currentTarget.style.borderColor = '#10B981';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+              e.currentTarget.style.borderColor = 'var(--border)';
+            }}
+          >
+            <div style={{
+              width: '54px',
+              height: '54px',
+              borderRadius: '16px',
+              background: '#10B981',
+              color: '#FFFFFF',
+              display: 'grid',
+              placeItems: 'center',
+              marginBottom: '1.15rem',
+              boxShadow: '0 10px 24px -4px rgba(16, 185, 129, 0.35)'
+            }}>
+              <FaUserPlus size={24} />
+            </div>
+            <h3 style={{ fontSize: '1.35rem', marginBottom: '0.45rem' }}>Student Register</h3>
+            <p style={{ color: 'var(--text-body)', fontSize: '0.9rem', lineHeight: 1.55, marginBottom: '1.5rem', flexGrow: 1 }}>
+              Don't have a student account yet? Open the student signup form and register under your college.
+            </p>
+            <Link
+              to="/register"
+              className="btn"
+              style={{ width: '100%', padding: '0.8rem', background: '#10B981', color: '#FFFFFF' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              Open Student Form <FaArrowRight size={13} />
+            </Link>
+            <div style={{ textAlign: 'center', marginTop: '0.85rem', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+              Already registered?{' '}
+              <Link to="/student/login" onClick={(e) => e.stopPropagation()} style={{ color: '#065F46', fontWeight: '700' }}>
+                Student Sign In
               </Link>
             </div>
           </div>

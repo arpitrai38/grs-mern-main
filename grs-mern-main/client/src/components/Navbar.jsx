@@ -138,10 +138,13 @@ const Navbar = () => {
           <div className="nav-cta-group desktop-only">
             {!user ? (
               <>
-                <Link to="/login" className="btn btn-outline" style={{ padding: '0.6rem 1.1rem', fontSize: '0.88rem' }}>
+                <Link to="/login" className="btn btn-outline" style={{ padding: '0.6rem 1.05rem', fontSize: '0.86rem' }}>
                   Sign In
                 </Link>
-                <Link to="/register-college" className="btn btn-primary" style={{ padding: '0.6rem 1.25rem', fontSize: '0.88rem' }}>
+                <Link to="/register" className="btn btn-outline" style={{ padding: '0.6rem 1.05rem', fontSize: '0.86rem', borderColor: 'var(--primary)', color: 'var(--primary)' }}>
+                  Student Register
+                </Link>
+                <Link to="/register-college" className="btn btn-primary" style={{ padding: '0.6rem 1.15rem', fontSize: '0.86rem' }}>
                   Register College <FaArrowRight size={11} />
                 </Link>
               </>
@@ -477,6 +480,14 @@ const Navbar = () => {
                   style={{ width: '100%', justifyContent: 'center', padding: '0.8rem', fontSize: '0.95rem' }}
                 >
                   <FaGraduationCap size={16} /> Student Sign In
+                </Link>
+                <Link 
+                  to="/register" 
+                  className="btn btn-outline" 
+                  onClick={closeMenu}
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.8rem', fontSize: '0.95rem', borderColor: 'var(--primary)', color: 'var(--primary)' }}
+                >
+                  <FaPlusCircle size={15} /> Student Register
                 </Link>
                 <Link 
                   to="/admin/login" 

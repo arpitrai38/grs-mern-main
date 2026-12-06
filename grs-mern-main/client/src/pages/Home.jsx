@@ -63,13 +63,16 @@ const Home = () => {
               </p>
 
               <div className="hero-actions" style={{ display: 'flex', gap: '0.9rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                <Link to="/register-college" className="btn btn-primary" style={{ padding: '0.9rem 1.8rem', fontSize: '1.02rem' }}>
+                <Link to="/register-college" className="btn btn-primary" style={{ padding: '0.9rem 1.65rem', fontSize: '1rem' }}>
                   <FaUniversity size={15} /> Register Your College
                 </Link>
-                <Link to="/admin/login" className="btn btn-dark" style={{ padding: '0.9rem 1.6rem', fontSize: '1.02rem' }}>
+                <Link to="/register" className="btn btn-outline" style={{ padding: '0.9rem 1.55rem', fontSize: '1rem', borderColor: '#10B981', color: '#065F46', background: '#ECFDF5' }}>
+                  <FaGraduationCap size={15} /> Student Register
+                </Link>
+                <Link to="/admin/login" className="btn btn-dark" style={{ padding: '0.9rem 1.55rem', fontSize: '1rem' }}>
                   <FaUserShield size={15} /> College Login
                 </Link>
-                <Link to="/student/login" className="btn btn-outline" style={{ padding: '0.9rem 1.6rem', fontSize: '1.02rem' }}>
+                <Link to="/student/login" className="btn btn-outline" style={{ padding: '0.9rem 1.55rem', fontSize: '1rem' }}>
                   <FaGraduationCap size={15} /> Student Login
                 </Link>
               </div>
@@ -345,23 +348,32 @@ const Home = () => {
               </Link>
             </div>
 
-            {/* Student Card */}
+            {/* Student Login Card */}
             <div className="portal-access-card" style={{ borderTop: '3px solid #10B981' }}>
               <span className="portal-tag" style={{ background: 'var(--success-bg)', color: '#065F46' }}>
                 Student Workspace
               </span>
-              <h3 style={{ fontSize: '1.6rem', marginBottom: '0.75rem' }}>Student Portal</h3>
+              <h3 style={{ fontSize: '1.6rem', marginBottom: '0.75rem' }}>Student Login</h3>
               <p style={{ color: 'var(--text-body)', fontSize: '0.95rem', marginBottom: '2rem', flexGrow: 1 }}>
-                Submit issues, upload photographic evidence, track grievance lifecycles, and communicate with your institution's ombudsman.
+                Already enrolled? Sign in to submit issues, attach photographic evidence, and track grievance status in real time.
               </p>
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <Link to="/student/login" className="btn btn-outline" style={{ flex: 1, padding: '0.75rem 0.5rem', textAlign: 'center' }}>
-                  Sign In
-                </Link>
-                <Link to="/register" className="btn btn-primary" style={{ flex: 1, padding: '0.75rem 0.5rem', textAlign: 'center' }}>
-                  New Student
-                </Link>
-              </div>
+              <Link to="/student/login" className="btn btn-outline" style={{ width: '100%' }}>
+                Student Sign In <FaArrowRight size={13} />
+              </Link>
+            </div>
+
+            {/* Student Register Card */}
+            <div className="portal-access-card" style={{ borderTop: '3px solid #6366F1' }}>
+              <span className="portal-tag" style={{ background: '#EEF2FF', color: '#4338CA' }}>
+                New Student Onboarding
+              </span>
+              <h3 style={{ fontSize: '1.6rem', marginBottom: '0.75rem' }}>Student Register</h3>
+              <p style={{ color: 'var(--text-body)', fontSize: '0.95rem', marginBottom: '2rem', flexGrow: 1 }}>
+                New to the portal? Create your verified student account under your affiliated college and academic session.
+              </p>
+              <Link to="/register" className="btn btn-primary" style={{ width: '100%' }}>
+                Register as Student <FaArrowRight size={13} />
+              </Link>
             </div>
           </div>
         </div>
