@@ -8,7 +8,6 @@ import {
   FaClock, 
   FaCheckCircle, 
   FaExclamationCircle, 
-  FaSlidersH, 
   FaShieldAlt, 
   FaSearch, 
   FaFileDownload, 
@@ -461,9 +460,6 @@ const AdminDashboard = () => {
               <FaFileDownload size={14} /> Export Master CSV
             </button>
           )}
-          <Link to="/admin/manage-entities" className="btn btn-primary" style={{ padding: '0.75rem 1.6rem' }}>
-            <FaSlidersH size={14} /> Configure Entities
-          </Link>
         </div>
       </div>
 

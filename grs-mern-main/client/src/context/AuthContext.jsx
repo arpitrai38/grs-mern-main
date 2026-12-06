@@ -10,15 +10,23 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         const checkAuth = async () => {
-            const token = localStorage.getItem('token');
-            const storedRole = localStorage.getItem('role');
-            const storedUser = JSON.parse(localStorage.getItem('user'));
-            
-            if (token && storedRole && storedUser) {
-                setUser(storedUser);
-                setRole(storedRole);
+            try {
+                const token = localStorage.getItem('token');
+                const storedRole = localStorage.getItem('role');
+                const rawUser = localStorage.getItem('user');
+                const storedUser = rawUser ? JSON.parse(rawUser) : null;
+
+                if (token && storedRole && storedUser) {
+                    setUser(storedUser);
+                    setRole(storedRole);
+                }
+            } catch (err) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('role');
+                localStorage.removeItem('user');
+            } finally {
+                setLoading(false);
             }
-            setLoading(false);
         };
         checkAuth();
     }, []);

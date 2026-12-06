@@ -19,10 +19,19 @@ const AdminLogin = () => {
     try {
       const response = await api.post('/admin/login', { email, password });
       const { token, admin } = response.data;
-      login(token, admin, 'admin');
-      navigate('/admin/dashboard');
+      const adminRole = admin?.role || 'admin';
+      login(token, admin, adminRole);
+      navigate(adminRole === 'superadmin' ? '/admin/manage-entities' : '/admin/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Admin login failed. Please verify credentials.');
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else if (err.response?.status === 502 || err.response?.status === 503) {
+        setError('Server or database is temporarily unavailable (502/503). Please verify the backend and MongoDB connection.');
+      } else if (!err.response || err.code === 'ERR_NETWORK') {
+        setError('Cannot connect to the backend server. Please make sure the server is running.');
+      } else {
+        setError('Admin login failed. Please verify credentials.');
+      }
     } finally {
       setLoading(false);
     }

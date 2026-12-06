@@ -28,10 +28,13 @@ const adminSchema = mongoose.Schema({
     collegeId: {
         type: mongoose.Schema.ObjectId,
         ref: 'College',
-        required: true
+        required: function () {
+            return this.role !== 'superadmin';
+        }
     },
     role: {
         type: String,
+        enum: ['admin', 'superadmin'],
         default: 'admin'
     }
 }, {

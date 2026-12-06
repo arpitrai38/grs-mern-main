@@ -2,7 +2,7 @@ const express = require('express')
 const router = express.Router()
 const Session = require('../models/Session')
 const authMiddleware = require('../middleware/authMiddleware')
-router.post('/create', authMiddleware, async (req, res) => {
+router.post('/create', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const { name, description } = req.body
         const session = await new Session({
@@ -27,7 +27,7 @@ router.get('/get-all', async (req, res) => {
     }
 })
 // update session
-router.put('/update/:id', authMiddleware, async (req, res) => {
+router.put('/update/:id', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const { name, description } = req.body
         const session = await Session.findByIdAndUpdate(req.params.id, {
@@ -42,7 +42,7 @@ router.put('/update/:id', authMiddleware, async (req, res) => {
     }
 })
 // delete session
-router.delete('/delete/:id', authMiddleware, async (req, res) => {
+router.delete('/delete/:id', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const session = await Session.findByIdAndDelete(req.params.id)
         res.status(200).json({ message: 'Session deleted' })

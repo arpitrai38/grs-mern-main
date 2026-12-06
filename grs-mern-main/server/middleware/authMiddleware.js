@@ -25,10 +25,12 @@ const authMiddleware = async (req, res, next) => {
 
         // Ensure collegeId is present for tenant isolation
         if (!req.user.collegeId) {
-            if (req.user.role === 'admin') {
+            if (req.user.role === 'admin' || req.user.role === 'superadmin') {
                 const adminDoc = await Admin.findById(req.user.id).select('collegeId role');
-                if (adminDoc && adminDoc.collegeId) {
-                    req.user.collegeId = adminDoc.collegeId.toString();
+                if (adminDoc) {
+                    if (adminDoc.collegeId) {
+                        req.user.collegeId = adminDoc.collegeId.toString();
+                    }
                     req.user.role = adminDoc.role || 'admin';
                 }
             } else {
@@ -48,8 +50,15 @@ const authMiddleware = async (req, res, next) => {
 };
 
 const requireAdmin = (req, res, next) => {
-    if (req.user?.role !== 'admin') {
+    if (req.user?.role !== 'admin' && req.user?.role !== 'superadmin') {
         return res.status(403).json({ message: 'Access denied: Administrator privileges required' });
+    }
+    next();
+};
+
+const requireSuperAdmin = (req, res, next) => {
+    if (req.user?.role !== 'superadmin') {
+        return res.status(403).json({ message: 'Access denied: Super Administrator privileges required' });
     }
     next();
 };
@@ -62,6 +71,7 @@ const requireCollege = (req, res, next) => {
 };
 
 authMiddleware.requireAdmin = requireAdmin;
+authMiddleware.requireSuperAdmin = requireSuperAdmin;
 authMiddleware.requireCollege = requireCollege;
 
 module.exports = authMiddleware;

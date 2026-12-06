@@ -40,7 +40,7 @@ const ManageEntities = () => {
       setNewItem({ name: '', description: '' });
       fetchEntities();
     } catch (err) {
-      alert('Failed to create entry. Please try again.');
+      alert(err.response?.data?.message || 'Failed to create entry. Please try again.');
     }
   };
 
@@ -50,18 +50,18 @@ const ManageEntities = () => {
       await api.delete(`${endpoints[activeTab].delete}/${id}`);
       fetchEntities();
     } catch (err) {
-      alert('Failed to delete entity. It might currently be in use by student records.');
+      alert(err.response?.data?.message || 'Failed to delete entity. It might currently be in use by student records.');
     }
   };
 
   return (
     <div className="container animate-fade" style={{ paddingTop: '2.5rem', paddingBottom: '4.5rem' }}>
       <button 
-        onClick={() => navigate('/admin/dashboard')}
+        onClick={() => navigate('/')}
         className="btn btn-outline"
         style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', marginBottom: '1.5rem' }}
       >
-        <FaArrowLeft size={12} /> Back to Console
+        <FaArrowLeft size={12} /> Back to Home
       </button>
 
       <div style={{ marginBottom: '2.5rem' }}>

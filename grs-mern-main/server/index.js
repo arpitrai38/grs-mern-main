@@ -21,6 +21,10 @@ const PORT = process.env.PORT || 5000;
 // Connect MongoDB
 connectDB();
 
+if (!process.env.JWT_SECRET) {
+    console.warn("⚠️ Warning: JWT_SECRET environment variable is missing! Authentication will fail until JWT_SECRET is configured.");
+}
+
 // -------------------------------
 // MIDDLEWARE
 // -------------------------------
@@ -38,8 +42,8 @@ app.use(express.static("public"));
 app.use(
     rateLimit({
         windowMs: 15 * 60 * 1000,
-        max: 100,
-        message: "Too many requests from this user, please try again later",
+        max: 500,
+        message: { message: "Too many requests from this user, please try again later" },
     })
 );
 
@@ -53,15 +57,25 @@ app.get("/", (req, res) => {
 
 app.get("/health", (req, res) => {
     const isDbConnected = mongoose.connection.readyState === 1;
+    const dbStatus = connectDB.getStatus ? connectDB.getStatus() : {};
     res.status(isDbConnected ? 200 : 503).json({
         status: isDbConnected ? "healthy" : "database_disconnected",
         database: isDbConnected ? "connected" : "disconnected",
+        hasMongoUri: Boolean(process.env.MONGO_URI),
+        hasJwtSecret: Boolean(process.env.JWT_SECRET),
+        ...(isDbConnected ? {} : { reason: dbStatus.lastError || "Connecting or connection failed" }),
         uptime: process.uptime()
     });
 });
 
 // Guard API routes so they return immediate 503 instead of hanging on Mongoose buffer
-app.use("/api", (req, res, next) => {
+app.use("/api", async (req, res, next) => {
+    if (mongoose.connection.readyState !== 1) {
+        const dbStatus = connectDB.getStatus ? connectDB.getStatus() : {};
+        if (mongoose.connection.readyState === 0 && Date.now() - (dbStatus.lastAttemptAt || 0) > 15000) {
+            await connectDB();
+        }
+    }
     if (mongoose.connection.readyState !== 1) {
         return res.status(503).json({
             message: "Database connection unavailable. Please check your MongoDB Atlas credentials and ensure Network Access allows 0.0.0.0/0."

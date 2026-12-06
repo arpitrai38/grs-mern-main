@@ -35,7 +35,12 @@ const ProtectedRoute = ({ children, allowedRole }) => {
     
     if (allowedRole && role !== allowedRole) {
         // Redirect to appropriate dashboard based on actual role
-        return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/student/dashboard'} replace />;
+        const fallbackPath = role === 'superadmin'
+            ? '/admin/manage-entities'
+            : role === 'admin'
+                ? '/admin/dashboard'
+                : '/student/dashboard';
+        return <Navigate to={fallbackPath} replace />;
     }
     
     return children;
@@ -82,7 +87,7 @@ const AppRoutes = () => {
                         </ProtectedRoute>
                     } />
                     <Route path="/admin/manage-entities" element={
-                        <ProtectedRoute allowedRole="admin">
+                        <ProtectedRoute allowedRole="superadmin">
                             <MainLayout><ManageEntities /></MainLayout>
                         </ProtectedRoute>
                     } />

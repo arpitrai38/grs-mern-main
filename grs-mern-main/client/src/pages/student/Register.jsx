@@ -39,6 +39,11 @@ const Register = () => {
         setSessions(sessionRes.data || []);
       } catch (err) {
         console.error('Failed to fetch dropdown data', err);
+        if (err.response?.data?.message) {
+          setError(err.response.data.message);
+        } else if (!err.response || err.code === 'ERR_NETWORK') {
+          setError('Cannot connect to backend server to load colleges. Please make sure the server is running.');
+        }
       }
     };
     fetchDropdownData();
@@ -53,13 +58,27 @@ const Register = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
+
     setLoading(true);
     try {
       await api.post('/student/register', formData);
       setSuccess('Registration successful! Redirecting to login...');
       setTimeout(() => navigate('/login'), 1800);
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please check form inputs.');
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else if (err.response?.status === 502 || err.response?.status === 503) {
+        setError('Server or database is temporarily unavailable (502/503). Please verify the backend and MongoDB connection.');
+      } else if (!err.response || err.code === 'ERR_NETWORK') {
+        setError('Cannot connect to the backend server. Please make sure the server is running.');
+      } else {
+        setError('Registration failed. Please check form inputs.');
+      }
     } finally {
       setLoading(false);
     }
@@ -374,9 +393,9 @@ const Register = () => {
                 style={{ paddingLeft: '3rem' }} 
                 value={formData.sessionId} 
                 onChange={handleChange} 
-                required
+                required={sessions.length > 0}
               >
-                <option value="">Select Academic Session</option>
+                <option value="">{sessions.length > 0 ? 'Select Academic Session' : 'No Academic Sessions Configured (Optional)'}</option>
                 {sessions.map((s) => (
                   <option key={s._id} value={s._id}>{s.name}</option>
                 ))}

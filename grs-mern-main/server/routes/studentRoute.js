@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Student = require('../models/Student');
 const College = require('../models/College');
 const router = express.Router();
@@ -14,8 +15,37 @@ router.post('/register', async (req, res) => {
             mobile, dob, sessionId, city, pincode, course, collegeId, picture 
         } = req.body;
 
-        if (!name || !email || !password || !collegeId) {
-            return res.status(400).json({ message: 'Name, Email, Password, and College selection are required.' });
+        const requiredFields = {
+            name: 'Full Name',
+            fatherName: "Father's Name",
+            email: 'Email',
+            password: 'Password',
+            address: 'Address',
+            mobile: 'Mobile Number',
+            dob: 'Date of Birth',
+            city: 'City',
+            pincode: 'Pincode',
+            course: 'Course',
+            collegeId: 'College selection'
+        };
+        const missing = Object.entries(requiredFields)
+            .filter(([key]) => !req.body[key] || !String(req.body[key]).trim())
+            .map(([, label]) => label);
+
+        if (missing.length > 0) {
+            return res.status(400).json({ message: `Please fill all required fields: ${missing.join(', ')}.` });
+        }
+
+        if (String(password).length < 6) {
+            return res.status(400).json({ message: 'Password must be at least 6 characters long.' });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(collegeId)) {
+            return res.status(400).json({ message: 'Selected college ID is invalid.' });
+        }
+
+        if (sessionId && !mongoose.Types.ObjectId.isValid(sessionId)) {
+            return res.status(400).json({ message: 'Selected academic session ID is invalid.' });
         }
 
         // Validate College exists & is active
@@ -33,17 +63,17 @@ router.post('/register', async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, salt);
         const student = new Student({
             name: name.trim(),
-            fatherName: fatherName ? fatherName.trim() : '',
+            fatherName: fatherName.trim(),
             email: email.toLowerCase().trim(),
             gender: gender || 'Male',
             password: hashedPassword,
-            address: address ? address.trim() : '',
-            mobile: mobile ? mobile.trim() : '',
-            dob: dob || '',
+            address: address.trim(),
+            mobile: mobile.trim(),
+            dob: String(dob).trim(),
             sessionId: sessionId || null,
-            city: city ? city.trim() : '',
-            pincode: pincode ? pincode.trim() : '',
-            course: course ? course.trim() : '',
+            city: city.trim(),
+            pincode: pincode.trim(),
+            course: course.trim(),
             collegeId,
             picture: picture || ''
         });
@@ -51,6 +81,9 @@ router.post('/register', async (req, res) => {
         res.status(201).json({ message: 'Student registered successfully' });
     } catch (error) {
         console.error('Error in student register:', error);
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ message: error.message });
+        }
         res.status(500).json({ message: 'Internal server error' });
     }
 });
@@ -66,6 +99,10 @@ router.post('/login', async (req, res) => {
         const student = await Student.findOne({ email: email.toLowerCase().trim() }).populate('collegeId', 'name code status logo');
         if (!student) {
             return res.status(401).json({ message: 'Invalid credentials. Student not found.' });
+        }
+
+        if (student.isDeleted || student.status === 'inactive') {
+            return res.status(403).json({ message: 'Your student account is inactive. Please contact your institution.' });
         }
 
         const isPasswordValid = await bcrypt.compare(password, student.password);
@@ -225,56 +262,6 @@ router.put('/profile/change-password', authMiddleware, async (req, res) => {
     }
 });
 
-// get particular student
-router.get('/:id', authMiddleware, async (req, res) => {
-    try {
-        const student = await Student.findById(req.params.id).populate('collegeId', 'name').populate('sessionId', 'name')
-        res.status(200).json(student)
-    } catch (error) {
-        console.log(error)
-        res.status(500).json({ message: 'Internal server error' })
-    }
-})
-// update student
-router.put('/:id', authMiddleware, async (req, res) => {
-    try {
-        const student = await Student.findByIdAndUpdate(req.params.id, req.body, { new: true })
-        res.status(200).json(student)
-    } catch (error) {
-        console.log(error)
-        res.status(500).json({ message: 'Internal server error' })
-    }
-})
-// soft delete student
-router.delete('/:id', authMiddleware, async (req, res) => {
-    try {
-        const student = await Student.findByIdAndUpdate(req.params.id, { isDeleted: true }, { new: true })
-        res.status(200).json({ message: 'Student deleted' })
-    } catch (error) {
-        console.log(error)
-        res.status(500).json({ message: 'Internal server error' })
-    }
-})
-// verify students
-router.put('/:id/verify', authMiddleware, async (req, res) => {
-    try {
-        const student = await Student.findByIdAndUpdate(req.params.id, { isVerified: true }, { new: true })
-        res.status(200).json({ message: 'Student verified' })
-    } catch (error) {
-        console.log(error)
-        res.status(500).json({ message: 'Internal server error' })
-    }
-})
-// unverify students
-router.put('/:id/unverify', authMiddleware, async (req, res) => {
-    try {
-        const student = await Student.findByIdAndUpdate(req.params.id, { isVerified: false }, { new: true })
-        res.status(200).json({ message: 'Student unverified' })
-    } catch (error) {
-        console.log(error)
-        res.status(500).json({ message: 'Internal server error' })
-    }
-})
 // get unverified students
 router.get('/unverified', authMiddleware, async (req, res) => {
     try {
@@ -340,6 +327,56 @@ router.get('/session/:id', authMiddleware, async (req, res) => {
     try {
         const students = await Student.find({ sessionId: req.params.id })
         res.status(200).json(students)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ message: 'Internal server error' })
+    }
+})
+// verify students
+router.put('/:id/verify', authMiddleware, async (req, res) => {
+    try {
+        const student = await Student.findByIdAndUpdate(req.params.id, { isVerified: true }, { new: true })
+        res.status(200).json({ message: 'Student verified' })
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ message: 'Internal server error' })
+    }
+})
+// unverify students
+router.put('/:id/unverify', authMiddleware, async (req, res) => {
+    try {
+        const student = await Student.findByIdAndUpdate(req.params.id, { isVerified: false }, { new: true })
+        res.status(200).json({ message: 'Student unverified' })
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ message: 'Internal server error' })
+    }
+})
+// get particular student
+router.get('/:id', authMiddleware, async (req, res) => {
+    try {
+        const student = await Student.findById(req.params.id).populate('collegeId', 'name').populate('sessionId', 'name')
+        res.status(200).json(student)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ message: 'Internal server error' })
+    }
+})
+// update student
+router.put('/:id', authMiddleware, async (req, res) => {
+    try {
+        const student = await Student.findByIdAndUpdate(req.params.id, req.body, { new: true })
+        res.status(200).json(student)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ message: 'Internal server error' })
+    }
+})
+// soft delete student
+router.delete('/:id', authMiddleware, async (req, res) => {
+    try {
+        const student = await Student.findByIdAndUpdate(req.params.id, { isDeleted: true }, { new: true })
+        res.status(200).json({ message: 'Student deleted' })
     } catch (error) {
         console.log(error)
         res.status(500).json({ message: 'Internal server error' })

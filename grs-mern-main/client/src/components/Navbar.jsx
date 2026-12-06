@@ -121,6 +121,11 @@ const Navbar = () => {
                   <FaListAlt size={14} />
                   <span>Console</span>
                 </Link>
+              </>
+            )}
+
+            {user && role === 'superadmin' && (
+              <>
                 <Link to="/admin/manage-entities" className="nav-link">
                   <FaSlidersH size={14} />
                   <span>Manage Entities</span>
@@ -195,7 +200,7 @@ const Navbar = () => {
                   ) : (
                     <FaUserCircle size={18} />
                   )}
-                  <span>{user.name || (role === 'admin' ? 'Administrator' : 'Student')}</span>
+                  <span>{user.name || (role === 'admin' || role === 'superadmin' ? 'Administrator' : 'Student')}</span>
                   <span style={{ 
                     fontSize: '0.72rem', 
                     textTransform: 'uppercase', 
@@ -330,7 +335,7 @@ const Navbar = () => {
                     overflow: 'hidden',
                     textOverflow: 'ellipsis'
                   }}>
-                    {user.name || (role === 'admin' ? 'Administrator' : 'Student')}
+                    {user.name || (role === 'admin' || role === 'superadmin' ? 'Administrator' : 'Student')}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px', flexWrap: 'wrap' }}>
                     <span style={{
@@ -438,13 +443,23 @@ const Navbar = () => {
                     <div className="mobile-link-icon"><FaListAlt size={15} /></div>
                     <span>Management Console</span>
                   </Link>
-                  <Link to="/admin/manage-entities" className="mobile-nav-link" onClick={closeMenu}>
-                    <div className="mobile-link-icon"><FaSlidersH size={15} /></div>
-                    <span>Configure Entities</span>
-                  </Link>
                   <Link to="/profile" className="mobile-nav-link" onClick={closeMenu}>
                     <div className="mobile-link-icon"><FaUserCircle size={15} /></div>
                     <span>Admin Profile</span>
+                  </Link>
+                </>
+              )}
+
+              {/* Super Admin Role Links */}
+              {user && role === 'superadmin' && (
+                <>
+                  <Link to="/admin/manage-entities" className="mobile-nav-link" onClick={closeMenu}>
+                    <div className="mobile-link-icon"><FaSlidersH size={15} /></div>
+                    <span>Manage Entities</span>
+                  </Link>
+                  <Link to="/profile" className="mobile-nav-link" onClick={closeMenu}>
+                    <div className="mobile-link-icon"><FaUserCircle size={15} /></div>
+                    <span>Super Admin Profile</span>
                   </Link>
                 </>
               )}

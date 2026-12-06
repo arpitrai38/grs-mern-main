@@ -41,6 +41,12 @@ router.post('/register', async (req, res) => {
             });
         }
 
+        if (password.length < 6) {
+            return res.status(400).json({ 
+                message: 'Password must be at least 6 characters long.' 
+            });
+        }
+
         // Determine unique college code
         let code = collegeCode ? collegeCode.trim().toUpperCase() : '';
         if (!code) {
@@ -74,7 +80,7 @@ router.post('/register', async (req, res) => {
         });
         await college.save();
 
-        // Hash Password & Create Admin
+        // Hash Password & Create Admin (roll back college if admin save fails)
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
@@ -86,7 +92,12 @@ router.post('/register', async (req, res) => {
             collegeId: college._id,
             role: 'admin'
         });
-        await admin.save();
+        try {
+            await admin.save();
+        } catch (adminErr) {
+            await College.findByIdAndDelete(college._id).catch(() => {});
+            throw adminErr;
+        }
 
         // Sign JWT Token with college tenant context
         const token = jwt.sign(
@@ -182,8 +193,8 @@ router.put('/update-my-college', authMiddleware, authMiddleware.requireAdmin, as
     }
 });
 
-// 5. Legacy Create College (Admin)
-router.post('/create', authMiddleware, async (req, res) => {
+// 5. Legacy Create College (Super Admin only)
+router.post('/create', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const { name, description, code, email } = req.body;
         const assignedCode = code ? code.trim().toUpperCase() : await generateCollegeCode();
@@ -201,8 +212,8 @@ router.post('/create', authMiddleware, async (req, res) => {
     }
 });
 
-// 6. Delete college
-router.delete('/delete/:id', authMiddleware, authMiddleware.requireAdmin, async (req, res) => {
+// 6. Delete college (Super Admin only)
+router.delete('/delete/:id', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const college = await College.findByIdAndDelete(req.params.id);
         res.status(200).json({ message: 'College deleted', college });

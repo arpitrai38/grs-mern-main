@@ -32,6 +32,7 @@ const AVATAR_PRESETS = [
 
 const Profile = () => {
   const { user, role, updateUser } = useAuth();
+  const isAdminRole = role === 'admin' || role === 'superadmin';
   const [activeTab, setActiveTab] = useState('details'); // 'details' or 'security'
 
   // Profile data state
@@ -56,7 +57,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const endpoint = role === 'admin' ? '/admin/profile/me' : '/student/profile/me';
+        const endpoint = isAdminRole ? '/admin/profile/me' : '/student/profile/me';
         const res = await api.get(endpoint);
         setProfileData(res.data);
       } catch (err) {
@@ -154,7 +155,7 @@ const Profile = () => {
     setStatusMessage({ type: '', text: '' });
 
     try {
-      const endpoint = role === 'admin' ? '/admin/profile/update' : '/student/profile/update';
+      const endpoint = isAdminRole ? '/admin/profile/update' : '/student/profile/update';
       let res;
 
       try {
@@ -174,7 +175,7 @@ const Profile = () => {
         }
       }
       
-      const updatedUser = role === 'admin' 
+      const updatedUser = isAdminRole 
         ? (res.data.admin || res.data) 
         : (res.data.student || res.data);
 
@@ -212,7 +213,7 @@ const Profile = () => {
 
     setChangingPass(true);
     try {
-      const endpoint = role === 'admin' ? '/admin/profile/change-password' : '/student/profile/change-password';
+      const endpoint = isAdminRole ? '/admin/profile/change-password' : '/student/profile/change-password';
       await api.put(endpoint, {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
@@ -241,7 +242,7 @@ const Profile = () => {
   }
 
   const avatarSrc = profileData?.picture || user?.picture;
-  const displayName = profileData?.name || user?.name || (role === 'admin' ? 'Administrator' : 'Student');
+  const displayName = profileData?.name || user?.name || (isAdminRole ? 'Administrator' : 'Student');
 
   return (
     <div className="container animate-fade" style={{ maxWidth: '920px', paddingTop: '2.5rem', paddingBottom: '5rem' }}>
@@ -320,7 +321,7 @@ const Profile = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.35rem' }}>
               <h2 style={{ fontSize: '2rem', margin: 0 }}>{displayName}</h2>
               <span style={{ 
-                background: role === 'admin' ? 'var(--text-heading)' : 'var(--primary)', 
+                background: isAdminRole ? 'var(--text-heading)' : 'var(--primary)', 
                 color: '#FFFFFF', 
                 fontSize: '0.75rem', 
                 fontWeight: '800', 

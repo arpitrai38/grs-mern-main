@@ -4,8 +4,8 @@ const ComplaintType = require('../models/ComplaintType');
 const authMiddleware = require('../middleware/authMiddleware');
 const jwt = require('jsonwebtoken');
 
-// Create complaint category / department (Admin - scopes to their college)
-router.post('/create', authMiddleware, async (req, res) => {
+// Create complaint category / department (Super Admin only)
+router.post('/create', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const { name, description } = req.body;
         if (!name || !name.trim()) {
@@ -52,8 +52,8 @@ router.get('/get-all', async (req, res) => {
     }
 });
 
-// Update complaint type
-router.put('/update/:id', authMiddleware, async (req, res) => {
+// Update complaint type (Super Admin only)
+router.put('/update/:id', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const { name, description } = req.body;
         const query = req.user.collegeId 
@@ -76,8 +76,8 @@ router.put('/update/:id', authMiddleware, async (req, res) => {
     }
 });
 
-// Delete complaint type
-router.delete('/delete/:id', authMiddleware, async (req, res) => {
+// Delete complaint type (Super Admin only)
+router.delete('/delete/:id', authMiddleware, authMiddleware.requireSuperAdmin, async (req, res) => {
     try {
         const query = req.user.collegeId 
             ? { _id: req.params.id, collegeId: req.user.collegeId }

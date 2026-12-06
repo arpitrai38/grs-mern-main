@@ -59,6 +59,7 @@ router.post('/login', async (req, res) => {
             return res.status(403).json({ message: 'Your affiliated institution account is currently inactive. Contact system administration.' });
         }
 
+        const adminRole = admin.role || 'admin';
         const collegeIdStr = admin.collegeId ? admin.collegeId._id.toString() : '';
         const collegeCode = admin.collegeId ? admin.collegeId.code : '';
         const collegeName = admin.collegeId ? admin.collegeId.name : '';
@@ -67,7 +68,7 @@ router.post('/login', async (req, res) => {
         const token = jwt.sign(
             { 
                 id: admin._id, 
-                role: 'admin', 
+                role: adminRole, 
                 collegeId: collegeIdStr, 
                 collegeCode 
             }, 
@@ -83,7 +84,7 @@ router.post('/login', async (req, res) => {
                 name: admin.name || 'Administrator',
                 email: admin.email,
                 picture: admin.picture || '',
-                role: admin.role || 'admin',
+                role: adminRole,
                 collegeId: collegeIdStr,
                 collegeCode,
                 collegeName,
@@ -179,11 +180,17 @@ router.put('/profile/change-password', authMiddleware, async (req, res) => {
 // Verify token
 router.get('/verify-token', async (req, res) => {
     try {
-        const token = req.headers.authorization;
-        if (!token) {
+        const authHeader = req.headers.authorization;
+        if (!authHeader) {
             return res.status(401).json({ message: 'Unauthorized' });
         }
-        const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : authHeader.trim();
+        let decodedToken;
+        try {
+            decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (jwtErr) {
+            return res.status(401).json({ message: 'Invalid or expired token' });
+        }
         const admin = await Admin.findById(decodedToken.id);
         if (!admin) {
             return res.status(401).json({ message: 'Unauthorized' });
